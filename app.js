@@ -1,7 +1,15 @@
 (() => {
 const $=id=>document.getElementById(id), KEY="shiftflow-data-v2", COLORS=["#7766ee","#3394d6","#20ae83","#e5a13d","#df6c91","#3ca6a0","#8b75c8","#71839e"];
+function initialTeam(){return [
+{id:"op-alexander",name:"Салтанов Александр Павлович",work:1,rest:1,start:"2026-12-01",from:"",to:"",color:COLORS[7],note:"График ожидается",paused:true},
+{id:"op-radzikhovsky",name:"Радзиховский Андрей Леонидович",work:1,rest:1,start:"2026-12-01",end:"2026-12-01",from:"",to:"",color:COLORS[4],note:"Последняя смена — 1 декабря 2026"},
+{id:"op-veronika",name:"Вероника Исаметова",work:2,rest:2,start:"2026-12-01",from:"",to:"",color:COLORS[0],quotaDone:7,quotaTotal:10,note:""},
+{id:"op-samsonov",name:"Самсонов Андрей Валерьевич",work:2,rest:2,start:"2026-12-02",from:"",to:"",color:COLORS[1],quotaDone:5,quotaTotal:10,note:"Смена 1 декабря снята"},
+{id:"op-shchigolev",name:"Щиголев Егор Сергеевич",work:4,rest:3,start:"2026-11-29",from:"",to:"",color:COLORS[2],quotaDone:5,quotaTotal:10,note:""},
+{id:"op-gudnev",name:"Гуднев Артём Максимович",work:2,rest:2,start:"2026-11-30",from:"",to:"",color:COLORS[3],quotaDone:2,quotaTotal:10,note:""}
+]}
 let operators=read(), date=new Date(), mode="month", selected="", filter="all", query="", chosenColor=COLORS[0], toastTimer;
-function read(){try{const value=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(value)?value.filter(o=>o&&typeof o.name==="string"&&typeof o.start==="string"&&Number.isInteger(+o.work)&&+o.work>0&&Number.isInteger(+o.rest)&&+o.rest>0):[]}catch{return []}}
+function read(){try{const raw=localStorage.getItem(KEY);if(raw===null)return initialTeam();const value=JSON.parse(raw);return Array.isArray(value)?value.filter(o=>o&&typeof o.name==="string"&&typeof o.start==="string"&&Number.isInteger(+o.work)&&+o.work>0&&Number.isInteger(+o.rest)&&+o.rest>0):[]}catch{return []}}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(operators));$("save-status").textContent="● Сохранено локально";return true}catch(e){$("save-status").textContent="⚠ Не удалось сохранить";notify("Не удалось сохранить данные. Скачайте резервную копию и проверьте место в браузере.");return false}}
 function demo(){return [
 {id:"demo-1",name:"Алексей Морозов",work:4,rest:3,start:"2026-11-30",from:"08:00",to:"20:00",color:COLORS[0],note:"Старший смены"},
@@ -13,7 +21,7 @@ function demo(){return [
 const iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
 const parse=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const diff=(a,b)=>Math.round((Date.UTC(a.getFullYear(),a.getMonth(),a.getDate())-Date.UTC(b.getFullYear(),b.getMonth(),b.getDate()))/86400000);
-const working=(o,d)=>{const c=+o.work + +o.rest, n=((diff(d,parse(o.start))%c)+c)%c;return n<+o.work};
+const working=(o,d)=>{const day=iso(d);if(o.paused||(o.end&&day>o.end))return false;const c=+o.work + +o.rest, n=((diff(d,parse(o.start))%c)+c)%c;return n<+o.work};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=(d,opt={day:"numeric",month:"long"})=>new Intl.DateTimeFormat("ru-RU",opt).format(d);
 const initials=n=>n.trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase();
@@ -93,5 +101,6 @@ $("png-btn").onclick=async()=>{if(!window.html2canvas){notify("Для PNG нуж
 $("print-btn").onclick=()=>window.print();
 $("csv-btn").onclick=()=>{const y=date.getFullYear(),m=date.getMonth(),n=new Date(y,m+1,0).getDate(),rows=[["Дата","День недели","Оператор","Начало","Окончание","Статус"]];for(let d=1;d<=n;d++){const x=new Date(y,m,d);operators.forEach(o=>rows.push([iso(x),fmt(x,{weekday:"long"}),o.name,working(o,x)?o.from:"",working(o,x)?o.to:"",working(o,x)?"Работа":"Выходной"]))}const csv="\ufeff"+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(";")).join("\r\n");download("shiftflow-"+y+"-"+String(m+1).padStart(2,"0")+".csv",csv,"text/csv;charset=utf-8");notify("CSV-файл подготовлен")};
 if(!operators.length){selected=""}
+if(localStorage.getItem(KEY)===null)persist();
 render();
 })();
