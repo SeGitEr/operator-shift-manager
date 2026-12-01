@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>Графики операторов</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">Г</div><div><strong>Графики</strong><small>Управление сменами</small></div></div>
+      <div class="side-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
+      <button class="nav-item active" data-view="calendar"><span>▦</span> Календарь</button>
+      <button class="nav-item" data-view="operators"><span>♙</span> Операторы</button>
+      <div class="sidebar-bottom"><div class="local-status"><i></i><span>Данные хранятся локально</span></div><small>Версия 0.1.0</small></div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div><div class="eyebrow">ПЛАНИРОВАНИЕ ПЕРСОНАЛА</div><h1 id="page-title">Календарь смен</h1></div>
+        <div class="top-actions"><button class="btn btn-light" id="today-btn">Сегодня</button><button class="btn btn-primary" id="add-operator-top">＋ Добавить оператора</button></div>
+      </header>
+      <section id="calendar-view">
+        <div class="summary-grid">
+          <article class="summary-card"><span>Операторов</span><strong id="stat-operators">0</strong><small>В рабочем списке</small></article>
+          <article class="summary-card"><span>Смен в месяце</span><strong id="stat-shifts">0</strong><small>По выбранным графикам</small></article>
+          <article class="summary-card"><span>Сегодня работают</span><strong id="stat-today">0</strong><small>Активные смены</small></article>
+        </div>
+        <div class="content-grid">
+          <section class="panel calendar-panel">
+            <div class="panel-head calendar-head">
+              <div><h2 id="month-label">Месяц</h2><p>Общий календарь операторов</p></div>
+              <div class="calendar-controls"><button class="icon-btn" id="prev-month" aria-label="Предыдущий месяц">‹</button><button class="icon-btn" id="next-month" aria-label="Следующий месяц">›</button><button class="btn btn-light" id="export-btn">⇩ Экспорт PNG</button></div>
+            </div>
+            <div class="legend"><span><i class="dot work"></i>Рабочая смена</span><span><i class="dot off"></i>Выходной</span></div>
+            <div id="calendar" class="calendar"></div>
+          </section>
+          <aside class="panel detail-panel">
+            <div class="panel-head"><div><h2>График оператора</h2><p>Персональный обзор смен</p></div></div>
+            <label class="field-label" for="operator-select">Оператор</label>
+            <select id="operator-select"><option value="">Выберите оператора</option></select>
+            <div id="operator-detail" class="operator-detail empty-state">Добавьте оператора, чтобы увидеть его график и оставшиеся смены.</div>
+          </aside>
+        </div>
+      </section>
+      <section id="operators-view" class="hidden">
+        <div class="panel">
+          <div class="panel-head"><div><h2>Операторы</h2><p>Настройка индивидуальных циклов и времени смен</p></div><button class="btn btn-primary" id="add-operator">＋ Добавить оператора</button></div>
+          <div id="operator-list" class="operator-list"></div>
+        </div>
+      </section>
+      <footer>Графики операторов <span>•</span> Локальное приложение</footer>
+    </main>
+  </div>
+  <dialog id="operator-dialog">
+    <form id="operator-form">
+      <div class="dialog-head"><div><div class="eyebrow">НАСТРОЙКА ГРАФИКА</div><h2 id="dialog-title">Новый оператор</h2></div><button type="button" class="icon-btn" id="close-dialog">×</button></div>
+      <input type="hidden" id="operator-id">
+      <label class="field-label" for="operator-name">Имя оператора</label><input id="operator-name" required maxlength="80" placeholder="Например, Оператор 1">
+      <div class="form-row"><div><label class="field-label" for="work-days">Дней работы подряд</label><input id="work-days" type="number" min="1" max="31" value="4" required></div><div><label class="field-label" for="off-days">Дней отдыха подряд</label><input id="off-days" type="number" min="1" max="31" value="3" required></div></div>
+      <label class="field-label" for="cycle-start">Дата первого дня цикла</label><input id="cycle-start" type="date" required>
+      <div class="form-row"><div><label class="field-label" for="shift-start">Начало смены</label><input id="shift-start" type="time" value="09:00"></div><div><label class="field-label" for="shift-end">Конец смены</label><input id="shift-end" type="time" value="18:00"></div></div>
+      <div class="dialog-actions"><button type="button" class="btn btn-light" id="cancel-dialog">Отмена</button><button class="btn btn-primary" type="submit">Сохранить график</button></div>
+    </form>
+  </dialog>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
