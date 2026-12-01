@@ -1,0 +1,6 @@
+# Локальные данные и временные файлы
+.DS_Store
+Thumbs.db
+*.log
+.env
+data/
