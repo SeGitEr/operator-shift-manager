@@ -32,7 +32,7 @@ $("today-date").textContent=fmt(today,{day:"numeric",month:"short"});
 const options='<option value="all">Все операторы</option>'+operators.map(o=>'<option value="'+esc(o.id)+'">'+esc(o.name)+'</option>').join("");
 $("filter-operator").innerHTML=options;$("filter-operator").value=filter;
 $("person-select").innerHTML='<option value="">Выберите оператора</option>'+operators.map(o=>'<option value="'+esc(o.id)+'">'+esc(o.name)+'</option>').join("");$("person-select").value=selected;
-renderLegend();renderCalendar();renderToday();renderPerson();renderTeam();
+renderLegend();renderCalendar();renderToday();renderPerson();renderTeam();renderLoad();
 }
 function add(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x}
 function weekStart(d){const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
@@ -52,6 +52,14 @@ const y=date.getFullYear(),m=date.getMonth(),n=new Date(y,m+1,0).getDate();let s
 for(let d=1;d<=n;d++){const x=new Date(y,m,d);if(working(o,x)){shifts++;if(x>=new Date(new Date().setHours(0,0,0,0)))remaining++}}
 const nextDay=Array.from({length:40},(_,i)=>add(new Date(),i)).find(d=>working(o,d));
 root.className="person-detail";root.innerHTML='<div class="person-name">'+esc(o.name)+'</div><div class="person-sub">Цикл '+o.work+'/'+o.rest+' · '+esc(o.from)+'–'+esc(o.to)+'</div><div class="person-metrics"><div class="mini-metric"><span>Смен в месяце</span><b>'+shifts+'</b></div><div class="mini-metric"><span>Осталось смен</span><b>'+remaining+'</b></div></div><div class="progress"><i style="width:'+(shifts?100*remaining/shifts:0)+'%"></i></div><div class="progress-caption"><span>Выполнено / осталось</span><span>'+Math.max(0,shifts-remaining)+' / '+remaining+'</span></div><div class="person-next">'+(nextDay?"Ближайшая смена: <b>"+fmt(nextDay,{weekday:"short",day:"numeric",month:"short"})+"</b>":"Нет запланированных смен")+(o.note?"<br>"+esc(o.note):"")+'</div>';
+}
+function renderLoad(){
+const root=$("load-list");if(!root)return;
+if(!operators.length){root.innerHTML='<div class="today-empty">Добавьте операторов — здесь появится сравнение нагрузки.</div>';return}
+const y=date.getFullYear(),m=date.getMonth(),days=new Date(y,m+1,0).getDate();
+const rows=operators.map(o=>{let n=0;for(let d=1;d<=days;d++)if(working(o,new Date(y,m,d)))n++;return {o,n}}).sort((a,b)=>b.n-a.n);
+const max=Math.max(1,...rows.map(x=>x.n)),avg=rows.reduce((s,x)=>s+x.n,0)/rows.length;
+root.innerHTML='<div class="load-summary"><b>'+avg.toFixed(1)+'</b><span>среднее число смен на оператора в месяце</span></div>'+rows.map(x=>'<div class="load-row"><div class="load-label"><span>'+esc(x.o.name)+'</span><b>'+x.n+'</b></div><div class="load-track"><i style="width:'+(100*x.n/max)+'%;background:'+x.o.color+';box-shadow:0 0 10px '+x.o.color+'66"></i></div></div>').join("")+'<div class="load-note">Сравнение рассчитано по повторяющимся циклам за выбранный месяц</div>';
 }
 function renderTeam(){$("team-grid").innerHTML=operators.length?operators.map(o=>'<article class="team-card"><div class="team-card-top"><div class="team-avatar" style="background:'+o.color+'1b;color:'+o.color+'">'+initials(o.name)+'</div><div><strong>'+esc(o.name)+'</strong><small>'+esc(o.from)+' — '+esc(o.to)+'</small></div></div><div class="team-cycle"><span>График <b>'+o.work+'/'+o.rest+'</b></span><span>Старт '+esc(o.start)+'</span></div>'+(o.note?'<small>'+esc(o.note)+'</small>':"")+'<div class="team-card-actions"><button data-edit="'+o.id+'">Изменить</button><button data-remove="'+o.id+'">Удалить</button><button data-focus="'+o.id+'">График</button></div></article>').join(""):'<div class="team-empty">Пока здесь тихо. Добавьте первого оператора или загрузите демо-данные.</div>'}
 function view(v){$("calendar-view").classList.toggle("hidden",v!=="calendar");$("operators-view").classList.toggle("hidden",v!=="operators");$("page-title").textContent=v==="calendar"?"Обзор графиков":"Команда операторов";document.querySelectorAll(".nav[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===v))}
@@ -75,6 +83,6 @@ $("import-file").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{c
 $("png-btn").onclick=async()=>{if(!window.html2canvas){notify("Для PNG нужен интернет. Используйте печать.");return}try{const canvas=await html2canvas($("calendar-view"),{backgroundColor:"#f3f5fa",scale:2,windowWidth:document.documentElement.scrollWidth});const a=document.createElement("a");a.download="shiftflow-"+iso(date)+".png";a.href=canvas.toDataURL("image/png");a.click();notify("Календарь сохранён как PNG")}catch(e){notify("Не удалось создать PNG")}};
 $("print-btn").onclick=()=>window.print();
 $("csv-btn").onclick=()=>{const y=date.getFullYear(),m=date.getMonth(),n=new Date(y,m+1,0).getDate(),rows=[["Дата","День недели","Оператор","Начало","Окончание","Статус"]];for(let d=1;d<=n;d++){const x=new Date(y,m,d);operators.forEach(o=>rows.push([iso(x),fmt(x,{weekday:"long"}),o.name,working(o,x)?o.from:"",working(o,x)?o.to:"",working(o,x)?"Работа":"Выходной"]))}const csv="\ufeff"+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(";")).join("\r\n");download("shiftflow-"+y+"-"+String(m+1).padStart(2,"0")+".csv",csv,"text/csv;charset=utf-8");notify("CSV-файл подготовлен")};
-if(!operators.length){operators=demo();selected=operators[0].id;persist()}
+if(!operators.length){selected=""}
 render();
 })();
