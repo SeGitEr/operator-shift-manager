@@ -81,8 +81,8 @@ $("backup-btn").onclick=()=>download("shiftflow-backup-"+iso(new Date())+".json"
 $("import-btn").onclick=()=>$("import-file").click();
 $("import-file").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{
 const data=JSON.parse(await f.text()),arr=Array.isArray(data)?data:data.operators;
-const validTime=v=>typeof v==="string"&&/^([01]\\d|2[0-3]):[0-5]\\d$/.test(v);
-const validDate=v=>typeof v==="string"&&/^\\d{4}-\\d{2}-\\d{2}$/.test(v)&&!Number.isNaN(parse(v).getTime())&&iso(parse(v))===v;
+const validTime=v=>typeof v==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v);
+const validDate=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(parse(v).getTime())&&iso(parse(v))===v;
 if(!Array.isArray(arr)||arr.length>500||!arr.every(o=>o&&typeof o.name==="string"&&o.name.trim().length>0&&o.name.length<=80&&validDate(o.start)&&Number.isInteger(+o.work)&&+o.work>=1&&+o.work<=31&&Number.isInteger(+o.rest)&&+o.rest>=1&&+o.rest<=31&&validTime(o.from)&&validTime(o.to)&&(!o.color||/^#[0-9a-fA-F]{6}$/.test(o.color))&&(!o.note||typeof o.note==="string")))throw Error("Неверный формат");
 const ids=arr.map(o=>String(o.id||""));if(ids.some((id,i)=>id&&ids.indexOf(id)!==i))throw Error("Повторяются ID");
 if(!confirm("Заменить текущий список данными из файла?"))return;
