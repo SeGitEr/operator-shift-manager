@@ -1,70 +1,59 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101827">
-  <title>Графики операторов</title>
-  <link rel="stylesheet" href="styles.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101522">
+<title>ShiftFlow — графики операторов</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="app-shell">
-    <aside class="sidebar">
-      <div class="brand"><div class="brand-mark">Г</div><div><strong>Графики</strong><small>Управление сменами</small></div></div>
-      <div class="side-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
-      <button class="nav-item active" data-view="calendar"><span>▦</span> Календарь</button>
-      <button class="nav-item" data-view="operators"><span>♙</span> Операторы</button>
-      <div class="sidebar-bottom"><div class="local-status"><i></i><span>Данные хранятся локально</span></div><small>Версия 0.1.0</small></div>
-    </aside>
-    <main class="main">
-      <header class="topbar">
-        <div><div class="eyebrow">ПЛАНИРОВАНИЕ ПЕРСОНАЛА</div><h1 id="page-title">Календарь смен</h1></div>
-        <div class="top-actions"><button class="btn btn-light" id="today-btn">Сегодня</button><button class="btn btn-primary" id="add-operator-top">＋ Добавить оператора</button></div>
-      </header>
-      <section id="calendar-view">
-        <div class="summary-grid">
-          <article class="summary-card"><span>Операторов</span><strong id="stat-operators">0</strong><small>В рабочем списке</small></article>
-          <article class="summary-card"><span>Смен в месяце</span><strong id="stat-shifts">0</strong><small>По выбранным графикам</small></article>
-          <article class="summary-card"><span>Сегодня работают</span><strong id="stat-today">0</strong><small>Активные смены</small></article>
-        </div>
-        <div class="content-grid">
-          <section class="panel calendar-panel">
-            <div class="panel-head calendar-head">
-              <div><h2 id="month-label">Месяц</h2><p>Общий календарь операторов</p></div>
-              <div class="calendar-controls"><button class="icon-btn" id="prev-month" aria-label="Предыдущий месяц">‹</button><button class="icon-btn" id="next-month" aria-label="Следующий месяц">›</button><button class="btn btn-light" id="export-btn">⇩ Экспорт PNG</button></div>
-            </div>
-            <div class="legend"><span><i class="dot work"></i>Рабочая смена</span><span><i class="dot off"></i>Выходной</span></div>
-            <div id="calendar" class="calendar"></div>
-          </section>
-          <aside class="panel detail-panel">
-            <div class="panel-head"><div><h2>График оператора</h2><p>Персональный обзор смен</p></div></div>
-            <label class="field-label" for="operator-select">Оператор</label>
-            <select id="operator-select"><option value="">Выберите оператора</option></select>
-            <div id="operator-detail" class="operator-detail empty-state">Добавьте оператора, чтобы увидеть его график и оставшиеся смены.</div>
-          </aside>
-        </div>
-      </section>
-      <section id="operators-view" class="hidden">
-        <div class="panel">
-          <div class="panel-head"><div><h2>Операторы</h2><p>Настройка индивидуальных циклов и времени смен</p></div><button class="btn btn-primary" id="add-operator">＋ Добавить оператора</button></div>
-          <div id="operator-list" class="operator-list"></div>
-        </div>
-      </section>
-      <footer>Графики операторов <span>•</span> Локальное приложение</footer>
-    </main>
-  </div>
-  <dialog id="operator-dialog">
-    <form id="operator-form">
-      <div class="dialog-head"><div><div class="eyebrow">НАСТРОЙКА ГРАФИКА</div><h2 id="dialog-title">Новый оператор</h2></div><button type="button" class="icon-btn" id="close-dialog">×</button></div>
-      <input type="hidden" id="operator-id">
-      <label class="field-label" for="operator-name">Имя оператора</label><input id="operator-name" required maxlength="80" placeholder="Например, Оператор 1">
-      <div class="form-row"><div><label class="field-label" for="work-days">Дней работы подряд</label><input id="work-days" type="number" min="1" max="31" value="4" required></div><div><label class="field-label" for="off-days">Дней отдыха подряд</label><input id="off-days" type="number" min="1" max="31" value="3" required></div></div>
-      <label class="field-label" for="cycle-start">Дата первого дня цикла</label><input id="cycle-start" type="date" required>
-      <div class="form-row"><div><label class="field-label" for="shift-start">Начало смены</label><input id="shift-start" type="time" value="09:00"></div><div><label class="field-label" for="shift-end">Конец смены</label><input id="shift-end" type="time" value="18:00"></div></div>
-      <div class="dialog-actions"><button type="button" class="btn btn-light" id="cancel-dialog">Отмена</button><button class="btn btn-primary" type="submit">Сохранить график</button></div>
-    </form>
-  </dialog>
-  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-  <script src="app.js"></script>
-</body>
-</html>
+<div class="layout">
+<aside class="sidebar">
+ <a class="brand" href="#"><span class="brand-icon">S</span><span><b>shiftflow</b><small>WORKFORCE PLANNER</small></span></a>
+ <div class="side-caption">РАБОЧЕЕ ПРОСТРАНСТВО</div>
+ <button class="nav active" data-view="calendar"><span>▦</span>Обзор графиков</button>
+ <button class="nav" data-view="operators"><span>♙</span>Команда <em id="nav-count">0</em></button>
+ <div class="side-caption tools-caption">ИНСТРУМЕНТЫ</div>
+ <button class="nav" id="backup-btn"><span>⇧</span>Резервная копия</button>
+ <button class="nav" id="import-btn"><span>⇩</span>Импорт данных</button>
+ <input type="file" id="import-file" accept=".json,application/json" hidden>
+ <div class="sidebar-bottom"><div class="privacy"><i></i><span><b>Локальное хранение</b><small>Ваши данные не покидают устройство</small></span></div><div class="version">SHIFTFLOW · 2.0.0</div></div>
+</aside>
+<main class="main">
+<header class="topbar"><div><div class="kicker" id="today-label">ПЛАНИРОВАНИЕ СМЕН</div><h1 id="page-title">Обзор графиков</h1><p class="subtitle">Вся команда. Все смены. Под полным контролем.</p></div><div class="top-actions"><button class="btn ghost" id="demo-btn">✦ Демо-данные</button><button class="btn primary" id="add-top">＋ Новый оператор</button><div class="avatar">SF</div></div></header>
+<section id="calendar-view">
+<div class="stats">
+ <article class="stat-card"><div class="stat-top"><span>ОПЕРАТОРЫ</span><span class="stat-icon violet">♙</span></div><div class="stat-value" id="stat-people">0</div><div class="stat-foot"><span class="status-dot"></span>В команде сейчас</div></article>
+ <article class="stat-card"><div class="stat-top"><span>СМЕНЫ В ЭТОМ МЕСЯЦЕ</span><span class="stat-icon blue">▦</span></div><div class="stat-value" id="stat-shifts">0</div><div class="stat-foot">Запланировано по всей команде</div></article>
+ <article class="stat-card"><div class="stat-top"><span>СЕГОДНЯ НА СМЕНЕ</span><span class="stat-icon green">◷</span></div><div class="stat-value" id="stat-today">0</div><div class="stat-foot">Операторов работают сегодня</div></article>
+ <article class="stat-card"><div class="stat-top"><span>БЛИЖАЙШАЯ СМЕНА</span><span class="stat-icon amber">↗</span></div><div class="stat-value compact" id="stat-next">—</div><div class="stat-foot" id="stat-next-sub">Следующая рабочая дата</div></article>
+</div>
+<div class="workspace">
+<section class="panel calendar-panel">
+ <div class="calendar-toolbar"><div><div class="section-eyebrow">РАСПИСАНИЕ КОМАНДЫ</div><h2 id="month-title">Месяц 2026</h2></div><div class="calendar-actions"><div class="view-toggle"><button class="selected" data-mode="month">Месяц</button><button data-mode="week">Неделя</button></div><button class="square" id="prev" aria-label="Назад">‹</button><button class="square" id="next" aria-label="Вперёд">›</button><button class="btn ghost small" id="today">Сегодня</button></div></div>
+ <div class="filters"><label class="search"><span>⌕</span><input id="search" placeholder="Найти оператора..."></label><select id="filter-operator"><option value="all">Все операторы</option></select><span class="filter-hint" id="result-count"></span></div>
+ <div class="legend" id="legend"></div><div id="calendar" class="calendar"></div>
+ <div class="calendar-foot"><span><i class="status-dot"></i>Рабочая смена</span><span>Нажмите на день, чтобы увидеть подробности</span><button id="csv-btn" class="text-btn">Экспорт CSV ↗</button></div>
+</section>
+<aside class="right-column">
+ <section class="panel today-panel"><div class="panel-title"><div><div class="section-eyebrow">В ФОКУСЕ</div><h3>Сегодня</h3></div><span class="today-badge" id="today-date"></span></div><div id="today-list" class="today-list"></div></section>
+ <section class="panel person-panel"><div class="panel-title"><div><div class="section-eyebrow">ПЕРСОНАЛЬНАЯ СТАТИСТИКА</div><h3>График оператора</h3></div><span class="person-symbol">↗</span></div><select id="person-select" class="wide-select"><option value="">Выберите оператора</option></select><div id="person-detail" class="person-detail empty">Выберите человека, чтобы увидеть его смены, выходные и загрузку.</div></section>
+</aside>
+</div>
+</section>
+<section id="operators-view" class="hidden"><div class="panel team-panel"><div class="team-heading"><div><div class="section-eyebrow">ВАШИ ЛЮДИ</div><h2>Команда операторов</h2><p>Управляйте расписанием, циклами и индивидуальными сменами</p></div><button class="btn primary" id="add-person">＋ Добавить оператора</button></div><div id="team-grid" class="team-grid"></div></div></section>
+<footer><span>SHIFTFLOW</span><span>Планирование без хаоса.</span><span id="save-status">● Сохранено локально</span></footer>
+</main>
+</div>
+<dialog id="operator-dialog"><form id="operator-form">
+<div class="modal-head"><div><div class="section-eyebrow">ПРОФИЛЬ СОТРУДНИКА</div><h2 id="modal-title">Новый оператор</h2></div><button type="button" class="square close" id="close-modal">×</button></div>
+<input type="hidden" id="op-id"><label class="field-label" for="op-name">Имя и фамилия</label><input class="control" id="op-name" required maxlength="80" placeholder="Например, Алексей Иванов">
+<div class="form-grid"><div><label class="field-label" for="op-work">Дней работы</label><input class="control" id="op-work" type="number" min="1" max="31" value="4" required></div><div><label class="field-label" for="op-rest">Дней отдыха</label><input class="control" id="op-rest" type="number" min="1" max="31" value="3" required></div></div>
+<label class="field-label" for="op-start">Дата первого рабочего дня цикла</label><input class="control" id="op-start" type="date" required>
+<div class="form-grid"><div><label class="field-label" for="op-from">Начало смены</label><input class="control" id="op-from" type="time" value="09:00"></div><div><label class="field-label" for="op-to">Конец смены</label><input class="control" id="op-to" type="time" value="18:00"></div></div>
+<label class="field-label">Цвет в календаре</label><div class="swatches" id="swatches"></div>
+<label class="field-label" for="op-note">Заметка <span class="optional">необязательно</span></label><textarea class="control" id="op-note" rows="2" placeholder="Например, ночная смена или особые условия"></textarea>
+<div class="modal-actions"><button type="button" class="btn ghost" id="cancel-modal">Отмена</button><button class="btn primary" type="submit">Сохранить оператора</button></div>
+</form></dialog>
+<dialog id="day-dialog"><div class="modal-head"><div><div class="section-eyebrow">РАСПИСАНИЕ ДНЯ</div><h2 id="day-title">Смены</h2></div><button class="square close" id="close-day">×</button></div><div id="day-content" class="day-content"></div></dialog>
+<div id="toast" class="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script><script src="app.js"></script>
+</body></html>
